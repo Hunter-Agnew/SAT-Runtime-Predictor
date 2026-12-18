@@ -1,0 +1,31 @@
+{
+  "training": 560,
+  "holdout": 280,
+  "holdout_sizes": [
+    90,
+    130
+  ],
+  "budget_ms": 250.0,
+  "timeouts": 0,
+  "holdout_timeouts": 0,
+  "models": {
+    "median": {
+      "median_factor": 4.7282,
+      "within_2x_pct": 22.86,
+      "p90_factor": 24.3704,
+      "mae_ms": 2.83693
+    },
+    "linear": {
+      "median_factor": 3.0265,
+      "within_2x_pct": 32.14,
+      "p90_factor": 7.455,
+      "mae_ms": 2.80946
+    },
+    "forest": {
+      "median_factor": 2.1635,
+      "within_2x_pct": 45.0,
+      "p90_factor": 5.3859,
+      "mae_ms": 2.20495
+    }
+  }
+}

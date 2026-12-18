@@ -1,0 +1,11 @@
+.venv/
+*.py[cod]
+__pycache__/
+.env*
+*.ipynb
+*.pkl
+*.joblib
+local.svg
+*.csv
+!results/runs.csv
+.ruff_cache/

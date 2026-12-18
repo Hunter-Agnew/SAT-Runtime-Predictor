@@ -68,6 +68,50 @@ I started this project in Columbia University's E6863 Formal Verification course
 
 The measurements above come from the public rewrite. The course notebook and assignments remain private.
 
+## Design decisions & FAQ
+
+<details>
+<summary>Why estimate runtime before solving a puzzle?</summary>
+
+Imagine a queue of chip verification jobs and a short window before the next build. A reliable estimate could help decide which jobs to run first. With 55% of the forest’s estimates outside the factor-of-two range, I’d still use a separate time limit for each job.
+
+</details>
+
+<details>
+<summary>Why try a random forest?</summary>
+
+At 150 variables, adding rules first made the median solve time rise and then fall. A tree can split the data into ranges and learn a different estimate in each. Averaging many trees makes the prediction less sensitive to the particular examples used to build any one tree.
+
+</details>
+
+<details>
+<summary>How did you prevent data leakage?</summary>
+
+Data leakage happens when a predictor gets clues it wouldn’t have when making a real prediction. The solver’s final SAT or UNSAT answer is one such clue. The [evaluation code](satbench/evaluate.py) uses only counts and their ratio. It also reserves two entire puzzle sizes for testing.
+
+</details>
+
+<details>
+<summary>Why count predictions within a factor of two?</summary>
+
+A 1 ms error doubles a 1 ms runtime but barely changes a 100 ms estimate. A factor gives both jobs the same relative tolerance. It’s a rough planning measure. For a strict deadline, I’d also track how often the solver runs longer than predicted and by how much.
+
+</details>
+
+<details>
+<summary>Why can two puzzles of the same size take different amounts of time?</summary>
+
+The counts hide which switches appear together. In one puzzle, a choice might quickly force several other switches into place. In another, the solver might explore many choices before finding a conflict. Each puzzle was timed once, so the measurements alone can’t tell us how much of the gap came from timing noise.
+
+</details>
+
+<details>
+<summary>What would you try next?</summary>
+
+I’d time each puzzle several times, then add a feature that measures how unevenly switches appear across rules. I’d compare that model with the current forest on the same held-out sizes and measure how long the extra counting takes. For a sub-millisecond solve, computing the prediction could cost more than solving the puzzle.
+
+</details>
+
 ## Reproduce the analysis
 
 Use Python 3.12 on Linux. The first four commands create an isolated environment, install pinned packages and run the tests. The last command fits the estimators to the included timings without repeating the timing experiment.

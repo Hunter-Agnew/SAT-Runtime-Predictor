@@ -1,8 +1,16 @@
 # SAT Runtime Predictor
 
-[![Benchmark checks](https://github.com/Hunter-Agnew/SAT-Runtime-Predictor/actions/workflows/checks.yml/badge.svg)](https://github.com/Hunter-Agnew/SAT-Runtime-Predictor/actions/workflows/checks.yml) · [Raw timings](results/runs.csv) · [Metrics](results/metrics.json) · [Tests](tests/)
+**Can you predict how long a computer will take to solve a logic puzzle before it starts?**
 
-**Can you estimate how long a computer will take to solve a logic puzzle just by counting its switches and rules?** This project measures how long an existing solver takes, then tests how well three prediction methods can estimate that time before the solver starts.
+I timed a program solving **840 puzzles** and compared three ways to predict its runtime. A reliable estimate could help engineers schedule a batch of tests and decide how much computing time to reserve.
+
+Two puzzles had exactly the same number of switches and rules. One took **0.57 milliseconds** to solve. The other took **10.53 milliseconds**, nearly 20 times as long. A model that sees only the counts has to give both puzzles the same estimate.
+
+[View the timing chart](results/runtime.svg) · [Compare the three methods](#which-method-worked-best) · [Reproduce the analysis](#reproduce-the-analysis)
+
+## What I learned
+
+For a puzzle that took 10 milliseconds, I counted predictions between 5 and 20 milliseconds as close. The best model met that standard for **45% of 280 unseen puzzles**. Always guessing the middle time from the training data scored **23%**. Even the best model missed too often to set reliable deadlines.
 
 ## What is SAT?
 
@@ -17,7 +25,7 @@ In the code, each switch is a *variable*, each rule is a *clause*, and all the r
 
 ## What does the predictor see?
 
-[MiniSat22](https://pysathq.github.io/) solves the puzzle. The predictor estimates the time in milliseconds. A useful estimate could help decide how much time to reserve for a batch of verification jobs.
+[MiniSat22](https://pysathq.github.io/) solves the puzzle. The predictor estimates the time in milliseconds.
 
 The predictor sees only three numbers. For example, a formula with **90 variables** and **405 clauses** has a **density of 4.5** because 405 ÷ 90 = 4.5. It can’t see which switches are connected by each rule.
 
@@ -31,6 +39,8 @@ Here are two real examples from the [recorded runs](results/runs.csv). Both have
 The model has to make the same prediction for both. One estimate was close and the other was off by about 20 times. **Size alone misses important differences between individual problems.**
 
 ## How the experiment works
+
+[![Benchmark checks](https://github.com/Hunter-Agnew/SAT-Runtime-Predictor/actions/workflows/checks.yml/badge.svg)](https://github.com/Hunter-Agnew/SAT-Runtime-Predictor/actions/workflows/checks.yml) · [Raw timings](results/runs.csv) · [Metrics](results/metrics.json) · [Tests](tests/)
 
 1. Generate 840 random puzzles across six sizes and seven target densities. Each combination gets 20 different puzzles.
 2. Run MiniSat once on each puzzle and record the elapsed time. All 840 finished within the 250 ms budget.
